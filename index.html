@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOEL DASH — 3D 聖誕雪橇極限衝刺</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="fxBackdrop" aria-hidden="true"></canvas>
+
+  <!-- 首頁（保留原有畫面） -->
+  <section id="screen-home" class="screen active">
+    <div class="home-panel luxury-glass">
+      <div class="top-shine"></div>
+      <div class="badge">✦ WINTER FANTASY · 3-LAP ENDURANCE RACER ✦</div>
+      <h1 class="title">NOEL <span>DASH</span></h1>
+      <p class="subtitle">聖誕雪橇極限衝刺 · 終點長賽道挑戰</p>
+      <p class="desc">
+        在北極光雪道展開完整的 <strong>3 圈長距離衝刺</strong>！從起點一路衝向終點拱門，中途靠 <strong>3 顆生命值</strong>、修復愛心、渦輪加速與聖誕護盾撐過障礙與暴風雪，順利抵達終點才算挑戰成功！
+      </p>
+      <div class="home-actions">
+        <button type="button" id="btnStartFlow" class="btn-primary">START RACE · 開始比賽</button>
+        <button type="button" id="btnControlsInfo" class="btn-ghost">CONTROLS · 玩法說明</button>
+        <button type="button" id="btnLbHome" class="btn-ghost">LEADERBOARD · 排行榜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 單人賽道畫面（完整保留原樣） -->
+  <section id="screen-race" class="screen">
+    <header class="race-hud luxury-glass">
+      <div class="hud-left">
+        <span class="brand-mini">NOEL DASH</span>
+        <span class="pill">選手：<strong id="hudPlayer">-</strong></span>
+        <span class="pill event-pill" id="hudEvent">❄️ 正常雪道</span>
+      </div>
+      <div class="hud-metrics">
+        <div class="m-box"><small>生命值</small><strong id="hudHp">❤️❤️❤️</strong></div>
+        <div class="m-box"><small>圈數</small><strong id="hudLap">1 / 3</strong></div>
+        <div class="m-box"><small>距終點</small><strong id="hudRemain">100%</strong></div>
+        <div class="m-box"><small>經過時間</small><strong id="hudTime">00.0s</strong></div>
+        <div class="m-box"><small>時速</small><strong id="hudSpeed">0 km/h</strong></div>
+        <div class="m-box"><small>分數</small><strong id="hudScore">0</strong></div>
+        <div class="m-box"><small>道具 [Space]</small><strong id="hudItem">無</strong></div>
+      </div>
+      <div class="hud-right">
+        <button type="button" id="btnRetire" class="btn-sm">⏹ 放棄</button>
+      </div>
+    </header>
+
+    <main class="track-stage luxury-glass">
+      <div class="course-bar-wrap">
+        <span class="course-tag">起點 START</span>
+        <div class="course-track">
+          <div class="course-fill" id="courseFill"></div>
+          <div class="course-marker" id="courseMarker">🛷</div>
+        </div>
+        <span class="course-tag goal-tag">終點 GOAL 🏁</span>
+      </div>
+
+      <canvas id="raceCanvas" width="1060" height="580"></canvas>
+
+      <div class="key-bar">
+        <span><kbd>←</kbd> <kbd>→</kbd> 左右轉向</span>
+        <span><kbd>↑</kbd> 加速</span>
+        <span><kbd>↓</kbd> 煞車／減速</span>
+        <span><kbd>空白鍵</kbd> 使用道具（加速／護盾）</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- 雙人同場競速畫面 -->
+  <section id="screen-duel" class="screen">
+    <header class="race-hud luxury-glass duel-hud">
+      <div class="duel-player-card p1-card">
+        <span class="p-tag">P1 紅雪橇</span>
+        <strong id="dP1Name">P1</strong>
+        <span id="dP1Hp">❤️❤️❤️</span>
+        <span>圈 <strong id="dP1Lap">1/3</strong></span>
+        <span>距終點 <strong id="dP1Rem">100%</strong></span>
+        <span>分 <strong id="dP1Score">0</strong></span>
+        <span>道具[F] <strong id="dP1Item">⚡渦輪</strong></span>
+      </div>
+
+      <div class="duel-center-meta">
+        <span class="pill event-pill" id="dEvent">❄️ 正常雪道</span>
+        <span class="pill">計時 <strong id="dTime">00.0s</strong></span>
+        <button type="button" id="btnDuelRetire" class="btn-sm">⏹ 結束</button>
+      </div>
+
+      <div class="duel-player-card p2-card">
+        <span class="p-tag p2-tag">P2 藍雪橇</span>
+        <strong id="dP2Name">P2</strong>
+        <span id="dP2Hp">❤️❤️❤️</span>
+        <span>圈 <strong id="dP2Lap">1/3</strong></span>
+        <span>距終點 <strong id="dP2Rem">100%</strong></span>
+        <span>分 <strong id="dP2Score">0</strong></span>
+        <span>道具[/] <strong id="dP2Item">⚡渦輪</strong></span>
+      </div>
+    </header>
+
+    <main class="track-stage luxury-glass">
+      <div class="duel-bars">
+        <div class="course-bar-wrap compact-bar">
+          <span class="course-tag">P1</span>
+          <div class="course-track">
+            <div class="course-fill" id="dBar1Fill"></div>
+            <div class="course-marker" id="dBar1Mark">🛷</div>
+          </div>
+          <span class="course-tag goal-tag">終點🏁</span>
+        </div>
+        <div class="course-bar-wrap compact-bar">
+          <span class="course-tag p2-label">P2</span>
+          <div class="course-track">
+            <div class="course-fill p2-fill" id="dBar2Fill"></div>
+            <div class="course-marker" id="dBar2Mark">🛷</div>
+          </div>
+          <span class="course-tag goal-tag">終點🏁</span>
+        </div>
+      </div>
+
+      <canvas id="duelCanvas" width="1060" height="540"></canvas>
+
+      <div class="key-bar duel-keys">
+        <span><strong>P1：</strong><kbd>A</kbd><kbd>D</kbd> 轉向 · <kbd>W</kbd> 加速 · <kbd>S</kbd> 減速 · <kbd>F</kbd> 道具</span>
+        <span><strong>P2：</strong><kbd>←</kbd><kbd>→</kbd> 轉向 · <kbd>↑</kbd> 加速 · <kbd>↓</kbd> 減速 · <kbd>/</kbd> 道具</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- 單人結算畫面 -->
+  <section id="screen-finish" class="screen">
+    <div class="finish-panel luxury-glass">
+      <div class="top-shine"></div>
+      <div class="badge" id="finBadge">✦ GOAL REACHED ✦</div>
+      <h2 id="finTitle">聖誕極速雪橇手</h2>
+      <p class="fin-sub">DRIVER · <strong id="finPlayer">-</strong></p>
+
+      <div class="fin-hero-card">
+        <div class="fin-time" id="finTime">00.0s</div>
+        <div class="fin-score" id="finScore">總分：0</div>
+      </div>
+
+      <div class="fin-kpi-grid">
+        <div class="kpi-tile">
+          <small>收集金幣</small>
+          <strong id="finCoins">0 枚</strong>
+        </div>
+        <div class="kpi-tile">
+          <small>抵達終點生命</small>
+          <strong id="finHp">❤️❤️❤️</strong>
+        </div>
+        <div class="kpi-tile">
+          <small>本機最佳完賽</small>
+          <strong id="finBestShort">-</strong>
+        </div>
+      </div>
+
+      <p class="fin-best" id="finBest">最佳紀錄：-</p>
+
+      <div class="fin-actions">
+        <button type="button" id="btnRaceAgain" class="btn-primary">RACE AGAIN · 再比一場</button>
+        <button type="button" id="btnLbFinish" class="btn-ghost">LEADERBOARD · 排行榜</button>
+        <button type="button" id="btnHomeFinish" class="btn-ghost">BACK TO HOME · 回首頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 雙人結算畫面 -->
+  <section id="screen-duel-finish" class="screen">
+    <div class="finish-panel luxury-glass duel-finish-panel">
+      <div class="top-shine"></div>
+      <div class="badge">✦ 2P ENDURANCE RACE RESULT ✦</div>
+      <h2 id="dfWinnerTitle">P1 率先衝線奪冠！</h2>
+      <p class="fin-sub" id="dfSubText">耗時 00.0s 抵達終點</p>
+
+      <div class="duel-result-grid">
+        <div class="duel-res-box p1-res">
+          <div class="res-head">P1 · <strong id="dfP1Name">P1</strong></div>
+          <div class="res-stat" id="dfP1Status">完賽</div>
+          <div class="res-detail" id="dfP1Detail">-</div>
+        </div>
+        <div class="duel-res-box p2-res">
+          <div class="res-head">P2 · <strong id="dfP2Name">P2</strong></div>
+          <div class="res-stat" id="dfP2Status">完賽</div>
+          <div class="res-detail" id="dfP2Detail">-</div>
+        </div>
+      </div>
+
+      <div class="fin-actions">
+        <button type="button" id="btnDuelAgain" class="btn-primary">REMATCH · 再賽一場</button>
+        <button type="button" id="btnModeSwitchFromEnd" class="btn-ghost">SWITCH MODE · 選單人／雙人</button>
+        <button type="button" id="btnDuelHome" class="btn-ghost">BACK TO HOME · 回首頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 彈窗 -->
+  <div class="modal-mask hidden" id="modalMask">
+    <div class="modal-box luxury-glass">
+      <button type="button" id="btnCloseModal" class="modal-x">✕</button>
+      <h3 id="modalTitle">視窗</h3>
+      <div id="modalBody"></div>
+      <div id="modalFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "noel_dash_leaderboard_v4";
+      const TOTAL_LAPS = 3;
+      const LAP_DISTANCE = 9000;
+      const TOTAL_DISTANCE = TOTAL_LAPS * LAP_DISTANCE;
+      const VIEW_DIST = 1950;
+      const MAX_HP = 3;
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("raceCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const dCanvas = $("duelCanvas");
+      const dCtx = dCanvas.getContext("2d");
+
+      const fxCanvas = $("fxBackdrop");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      const keys = {
+        left: false, right: false, up: false, down: false,
+        a: false, d: false, w: false, s: false
+      };
+
+      let state = {
+        phase: "home", // home | race | duel | finish | duelFinish
+        player: "選手",
+        hp: MAX_HP,
+        lap: 1,
+        distance: 0,
+        elapsed: 0,
+        lastTs: 0,
+        carX: 0,
+        carVx: 0,
+        speed: 460,
+        tilt: 0,
+        boostTimer: 0,
+        shieldTimer: 0,
+        slowTimer: 0,
+        invulnTimer: 0,
+        shakeTimer: 0,
+        flashColor: null,
+        flashAlpha: 0,
+        heldItem: "boost",
+        score: 0,
+        coinsCollected: 0,
+        eventMode: "normal",
+        eventName: "❄️ 正常雪道",
+        eventEndAt: 0,
+        entities: [],
+        particles: [],
+        floatingTexts: [],
+        spawnCursor: 550,
+        snow: [],
+        stars: []
+      };
+
+      let duel = {
+        elapsed: 0,
+        eventMode: "normal",
+        eventName: "❄️ 正常雪道",
+        eventEndAt: 0,
+        spawnCursor: 550,
+        entities: [],
+        particles: [],
+        p1: null,
+        p2: null
+      };
+
+      let menuSparkles = [];
+
+      function createRacer(name, theme) {
+        return {
+          name,
+          theme, // "red" | "cyan"
+          hp: MAX_HP,
+          lap: 1,
+          distance: 0,
+          carX: theme === "red" ? -0.35 : 0.35,
+          carVx: 0,
+          speed: 460,
+          tilt: 0,
+          boostTimer: 0,
+          shieldTimer: 0,
+          slowTimer: 0,
+          invulnTimer: 0,
+          heldItem: "boost",
+          score: 0,
+          coins: 0,
+          finished: false,
+          finishTime: null,
+          eliminated: false
+        };
+      }
+
+      function initMenuSparkles() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+        menuSparkles = Array.from({ length: 65 }, () => ({
+          x: Math.random() * fxCanvas.width,
+          y: Math.random() * fxCanvas.height,
+          r: Math.random() * 2.5 + 0.7,
+          vy: Math.random() * 0.65 + 0.25,
+          vx: (Math.random() - 0.5) * 0.4,
+          gold: Math.random() < 0.45,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function renderBackdrop(nowSec) {
+        if (state.phase === "race" || state.phase === "duel") {
+          fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+          return;
+        }
+        const w = fxCanvas.width;
+        const h = fxCanvas.height;
+        fxCtx.clearRect(0, 0, w, h);
+
+        const g1 = fxCtx.createRadialGradient(w * 0.25, h * 0.22, 20, w * 0.25, h * 0.22, Math.max(w, h) * 0.45);
+        g1.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+        g1.addColorStop(1, "rgba(56, 189, 248, 0)");
+        fxCtx.fillStyle = g1;
+        fxCtx.fillRect(0, 0, w, h);
+
+        const g2 = fxCtx.createRadialGradient(w * 0.78, h * 0.72, 20, w * 0.78, h * 0.72, Math.max(w, h) * 0.45);
+        g2.addColorStop(0, "rgba(245, 197, 99, 0.15)");
+        g2.addColorStop(1, "rgba(245, 197, 99, 0)");
+        fxCtx.fillStyle = g2;
+        fxCtx.fillRect(0, 0, w, h);
+
+        for (const s of menuSparkles) {
+          s.y += s.vy;
+          s.x += s.vx + Math.sin(nowSec + s.phase) * 0.2;
+          if (s.y > h + 10) { s.y = -10; s.x = Math.random() * w; }
+          if (s.x < -10) s.x = w + 10;
+          if (s.x > w + 10) s.x = -10;
+
+          const alpha = 0.35 + 0.55 * Math.abs(Math.sin(nowSec * 2.2 + s.phase));
+          fxCtx.globalAlpha = alpha;
+          fxCtx.fillStyle = s.gold ? "#FDE68A" : "#E0F2FE";
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.globalAlpha = 1;
+      }
+
+      window.addEventListener("resize", () => {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      });
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 1850);
+      }
+
+      function switchScreen(key) {
+        ["home", "race", "duel", "finish", "duel-finish"].forEach((k) => {
+          $("screen-" + k).classList.toggle("active", k === key);
+        });
+      }
+
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecord(player, finishTime, score) {
+        try {
+          const list = loadRecords();
+          const d = new Date();
+          const date = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+          list.push({ id: Date.now(), player, finishTime, score, date });
+          list.sort((a, b) => (a.finishTime - b.finishTime) || (b.score - a.score));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch (_) {}
+      }
+
+      function bestRecordFor(player) {
+        const mine = loadRecords().filter((r) => r.player === player);
+        return mine.length ? mine[0] : null;
+      }
+
+      function spawnBurst(x, y, color, count = 18, targetArr = state.particles) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 90 + Math.random() * 210;
+          targetArr.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 65,
+            r: 3 + Math.random() * 4,
+            color,
+            life: 0.65 + Math.random() * 0.25,
+            maxLife: 0.9
+          });
+        }
+      }
+
+      function spawnFloatText(x, y, text, color) {
+        state.floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+      }
+
+      function triggerFlash(color, alpha = 0.28) {
+        state.flashColor = color;
+        state.flashAlpha = alpha;
+      }
+
+      function makeEntityAt(z) {
+        const lanes = [-0.66, -0.22, 0.22, 0.66];
+        const lane = lanes[Math.floor(Math.random() * lanes.length)];
+        const roll = Math.random();
+        let kind = "coin";
+        if (roll < 0.30) kind = "coin";
+        else if (roll < 0.58) kind = Math.random() < 0.5 ? "rock" : "giftObstacle";
+        else if (roll < 0.76) kind = "boostPad";
+        else if (roll < 0.90) kind = "shieldPad";
+        else kind = "heart";
+        return { z, lane, kind, hit: false, hitP1: false, hitP2: false };
+      }
+
+      function generateEntitiesUpTo(targetDist) {
+        const maxSpawnZ = TOTAL_DISTANCE - 350;
+        while (state.spawnCursor < Math.min(targetDist, maxSpawnZ)) {
+          state.spawnCursor += 270 + Math.random() * 180;
+          state.entities.push(makeEntityAt(state.spawnCursor));
+        }
+      }
+
+      function generateDuelEntitiesUpTo(targetDist) {
+        const maxSpawnZ = TOTAL_DISTANCE - 350;
+        while (duel.spawnCursor < Math.min(targetDist, maxSpawnZ)) {
+          duel.spawnCursor += 270 + Math.random() * 180;
+          duel.entities.push(makeEntityAt(duel.spawnCursor));
+        }
+      }
+
+      function initAtmosphere() {
+        state.snow = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.4 + 0.7,
+          vy: Math.random() * 1.6 + 0.7,
+          vx: (Math.random() - 0.5) * 0.6
+        }));
+        state.stars = Array.from({ length: 48 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (canvas.height * 0.3),
+          r: Math.random() * 1.6 + 0.5,
+          a: Math.random()
+        }));
+      }
+
+      // ---------- 單人模式（完全保留原有邏輯） ----------
+      function startRace(playerName) {
+        state = {
+          phase: "race",
+          player: playerName || "選手",
+          hp: MAX_HP,
+          lap: 1,
+          distance: 0,
+          elapsed: 0,
+          lastTs: performance.now(),
+          carX: 0,
+          carVx: 0,
+          speed: 460,
+          tilt: 0,
+          boostTimer: 0,
+          shieldTimer: 0,
+          slowTimer: 0,
+          invulnTimer: 0,
+          shakeTimer: 0,
+          flashColor: null,
+          flashAlpha: 0,
+          heldItem: "boost",
+          score: 0,
+          coinsCollected: 0,
+          eventMode: "normal",
+          eventName: "❄️ 正常雪道",
+          eventEndAt: 0,
+          entities: [],
+          particles: [],
+          floatingTexts: [],
+          spawnCursor: 550,
+          snow: state.snow,
+          stars: state.stars
+        };
+        if (!state.snow.length) initAtmosphere();
+        generateEntitiesUpTo(2600);
+        switchScreen("race");
+        updateHud();
+        showToast("🏁 3 圈長賽道出發！撐過生命值考驗衝向終點！");
+      }
+
+      function useHeldItem() {
+        if (state.phase !== "race") return;
+        const cx = canvas.width * 0.5 + state.carX * (canvas.width * 0.78 * 0.42);
+        const cy = canvas.height - 94;
+
+        if (!state.heldItem) {
+          showToast("目前沒有道具，吃「⚡加速墊」或「🛡️護盾球」可取得！");
+          return;
+        }
+        if (state.heldItem === "boost") {
+          state.boostTimer = 2.6;
+          state.heldItem = null;
+          state.score += 50;
+          spawnBurst(cx, cy, "#38BDF8", 24);
+          spawnFloatText(cx, cy - 52, "⚡ TURBO!", "#67E8F9");
+          triggerFlash("#38BDF8", 0.24);
+          showToast("⚡ 啟動渦輪加速！");
+        } else if (state.heldItem === "shield") {
+          state.shieldTimer = 6.0;
+          state.heldItem = null;
+          state.score += 60;
+          spawnBurst(cx, cy, "#34D399", 24);
+          spawnFloatText(cx, cy - 52, "🛡️ SHIELD ON!", "#6EE7B7");
+          triggerFlash("#34D399", 0.2);
+          showToast("🛡️ 聖誕護盾啟動（6 秒內免疫障礙並撞飛加分）！");
+        }
+        updateHud();
+      }
+
+      function triggerRandomTrackEvent() {
+        const now = performance.now();
+        if (now < state.eventEndAt) return;
+        if (Math.random() < 0.55) {
+          state.eventEndAt = now + 7500;
+          if (Math.random() < 0.55) {
+            state.eventMode = "golden";
+            state.eventName = "✨ 黃金雪道（金幣雙倍）";
+            triggerFlash("#FACC15", 0.18);
+            showToast("✨ 隨機事件：黃金雪道啟動（金幣雙倍）！");
+          } else {
+            state.eventMode = "blizzard";
+            state.eventName = "🌪️ 暴風雪陣風（注意轉向）";
+            triggerFlash("#93C5FD", 0.18);
+            showToast("🌪️ 隨機事件：暴風雪陣風來襲！");
+          }
+        }
+      }
+
+      function updateRace(dt) {
+        state.elapsed += dt;
+        if (performance.now() >= state.eventEndAt) {
+          state.eventMode = "normal";
+          state.eventName = "❄️ 正常雪道";
+        }
+        if (Math.random() < dt * 0.08) triggerRandomTrackEvent();
+
+        if (state.boostTimer > 0) state.boostTimer = Math.max(0, state.boostTimer - dt);
+        if (state.shieldTimer > 0) state.shieldTimer = Math.max(0, state.shieldTimer - dt);
+        if (state.slowTimer > 0) state.slowTimer = Math.max(0, state.slowTimer - dt);
+        if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+        if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 0.9);
+
+        let targetSpeed = 460;
+        if (keys.up) targetSpeed = 760;
+        if (keys.down) targetSpeed = 230;
+        if (state.boostTimer > 0) targetSpeed = 1040;
+        if (state.slowTimer > 0) targetSpeed = Math.min(targetSpeed, 250);
+        state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 6);
+
+        const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const windForce = state.eventMode === "blizzard" ? Math.sin(state.elapsed * 3.5) * 0.42 : 0;
+        const targetVx = steerInput * 1.68 + windForce;
+        state.carVx += (targetVx - state.carVx) * Math.min(1, dt * 10);
+        state.carX += state.carVx * dt;
+        if (state.carX < -0.9) { state.carX = -0.9; state.carVx = 0; }
+        if (state.carX > 0.9) { state.carX = 0.9; state.carVx = 0; }
+        state.tilt += (steerInput * 0.24 - state.tilt) * Math.min(1, dt * 12);
+
+        state.distance += state.speed * dt;
+        generateEntitiesUpTo(state.distance + VIEW_DIST + 600);
+
+        const nextLap = Math.min(TOTAL_LAPS, Math.floor(state.distance / LAP_DISTANCE) + 1);
+        if (nextLap > state.lap) {
+          state.lap = nextLap;
+          state.score += 200;
+          const msg = state.lap === TOTAL_LAPS ? "🏁 最後一圈！衝向終點！" : `🏁 進入第 ${state.lap} / ${TOTAL_LAPS} 圈！`;
+          spawnFloatText(canvas.width * 0.5, canvas.height * 0.35, msg, "#FEF08A");
+          triggerFlash("#F5C563", 0.2);
+          showToast(`${msg} +200 分`);
+        }
+
+        const carZ = state.distance + 130;
+        const playerScreenX = canvas.width * 0.5 + state.carX * (canvas.width * 0.78 * 0.42);
+        const playerScreenY = canvas.height - 94;
+
+        for (const ent of state.entities) {
+          if (ent.hit) continue;
+          const dz = ent.z - carZ;
+          const dx = Math.abs(ent.lane - state.carX);
+          if (Math.abs(dz) < 62 && dx < 0.24) {
+            ent.hit = true;
+            if (ent.kind === "coin") {
+              const mult = state.eventMode === "golden" ? 2 : 1;
+              const pts = 100 * mult;
+              state.coinsCollected++;
+              state.score += pts;
+              spawnBurst(playerScreenX, playerScreenY - 12, "#FACC15", 16);
+              spawnFloatText(playerScreenX, playerScreenY - 56, `+${pts}`, "#FEF08A");
+              triggerFlash("#FACC15", 0.14);
+            } else if (ent.kind === "boostPad") {
+              state.heldItem = "boost";
+              state.boostTimer = 1.4;
+              state.score += 80;
+              spawnBurst(playerScreenX, playerScreenY, "#38BDF8", 20);
+              spawnFloatText(playerScreenX, playerScreenY - 56, "⚡ 取得渦輪", "#67E8F9");
+              triggerFlash("#38BDF8", 0.2);
+            } else if (ent.kind === "shieldPad") {
+              state.heldItem = "shield";
+              state.score += 80;
+              spawnBurst(playerScreenX, playerScreenY, "#34D399", 20);
+              spawnFloatText(playerScreenX, playerScreenY - 56, "🛡️ 取得護盾", "#6EE7B7");
+              triggerFlash("#34D399", 0.2);
+            } else if (ent.kind === "heart") {
+              if (state.hp < MAX_HP) {
+                state.hp++;
+                state.score += 120;
+                spawnBurst(playerScreenX, playerScreenY - 16, "#FB7185", 20);
+                spawnFloatText(playerScreenX, playerScreenY - 56, "❤️ +1 HP", "#FDA4AF");
+                triggerFlash("#FB7185", 0.18);
+              } else {
+                state.score += 200;
+                spawnFloatText(playerScreenX, playerScreenY - 56, "❤️ 滿血 +200", "#FDA4AF");
+              }
+            } else {
+              if (state.shieldTimer > 0) {
+                state.score += 120;
+                spawnBurst(playerScreenX, playerScreenY - 12, "#67E8F9", 24);
+                spawnFloatText(playerScreenX, playerScreenY - 56, "🛡️ 撞碎 +120", "#67E8F9");
+                triggerFlash("#67E8F9", 0.18);
+              } else if (state.invulnTimer <= 0) {
+                state.hp--;
+                state.invulnTimer = 1.1;
+                state.slowTimer = 1.0;
+                state.shakeTimer = 0.38;
+                state.score = Math.max(0, state.score - 50);
+                spawnBurst(playerScreenX, playerScreenY, "#FB7185", 22);
+                spawnFloatText(playerScreenX, playerScreenY - 56, "💔 -1 HP", "#FDA4AF");
+                triggerFlash("#E11D48", 0.34);
+                if (state.hp <= 0) {
+                  finishRace("knocked");
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        state.entities = state.entities.filter((e) => e.z > state.distance - 200);
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 280 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 65 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        const windDrift = state.eventMode === "blizzard" ? -3.2 : 0;
+        for (const s of state.snow) {
+          s.y += s.vy + state.speed * 0.004;
+          s.x += s.vx + windDrift;
+          if (s.y > canvas.height) { s.y = -5; s.x = Math.random() * canvas.width; }
+          if (s.x < 0) s.x = canvas.width;
+          if (s.x > canvas.width) s.x = 0;
+        }
+
+        updateHud();
+        if (state.distance >= TOTAL_DISTANCE) finishRace("goal");
+      }
+
+      function updateHud() {
+        const pct = Math.max(0, Math.min(100, (state.distance / TOTAL_DISTANCE) * 100));
+        $("hudPlayer").textContent = state.player;
+        $("hudEvent").textContent = state.eventName;
+        $("hudHp").textContent = "❤️".repeat(Math.max(0, state.hp)) + "🖤".repeat(Math.max(0, MAX_HP - state.hp));
+        $("hudLap").textContent = `${state.lap} / ${TOTAL_LAPS}`;
+        $("hudRemain").textContent = `${(100 - pct).toFixed(0)}%`;
+        $("hudTime").textContent = `${state.elapsed.toFixed(1)}s`;
+        $("hudSpeed").textContent = `${Math.round(state.speed * 0.22)} km/h`;
+        $("hudScore").textContent = state.score.toLocaleString();
+        if (state.heldItem === "boost") $("hudItem").textContent = "⚡ 渦輪加速";
+        else if (state.heldItem === "shield") $("hudItem").textContent = "🛡️ 聖誕護盾";
+        else $("hudItem").textContent = state.shieldTimer > 0 ? `🛡️ 護盾中 (${state.shieldTimer.toFixed(1)}s)` : "無";
+
+        $("courseFill").style.width = `${pct}%`;
+        $("courseMarker").style.left = `${pct}%`;
+      }
+
+      function finishRace(outcome = "goal") {
+        if (state.phase === "finish") return;
+        state.phase = "finish";
+        const finalTime = Number(state.elapsed.toFixed(1));
+        const reachedGoal = outcome === "goal";
+
+        if (reachedGoal) {
+          saveRecord(state.player, finalTime, state.score);
+        }
+        const best = bestRecordFor(state.player);
+
+        let badge = "✦ GOAL REACHED ✦";
+        let title = "順利抵達終點 🏁";
+        if (!reachedGoal && outcome === "knocked") {
+          badge = "✦ OUT OF HP ✦";
+          title = "生命耗盡・雪橇損毀 💔";
+        } else if (!reachedGoal) {
+          badge = "✦ RACE ABORTED ✦";
+          title = "提前結束挑戰";
+        } else if (finalTime <= 55) {
+          title = "北極極速傳奇 👑";
+        } else if (state.hp === MAX_HP) {
+          title = "滿血衝線大師 ✨";
+        }
+
+        $("finBadge").textContent = badge;
+        $("finTitle").textContent = title;
+        $("finPlayer").textContent = state.player;
+        $("finTime").textContent = reachedGoal ? `${finalTime.toFixed(1)}s` : "未抵終點";
+        $("finScore").textContent = `總分：${state.score.toLocaleString()} PTS · 耗時 ${finalTime.toFixed(1)}s`;
+        $("finCoins").textContent = `${state.coinsCollected} 枚`;
+        $("finHp").textContent = "❤️".repeat(Math.max(0, state.hp)) + "🖤".repeat(Math.max(0, MAX_HP - state.hp));
+        $("finBestShort").textContent = best ? `${best.finishTime.toFixed(1)}s` : "未完賽";
+        $("finBest").textContent = best
+          ? `本機最快完賽紀錄：${best.finishTime.toFixed(1)}s · ${best.score.toLocaleString()} 分`
+          : "本機最佳紀錄：順利抵達終點後才會列入排行榜";
+
+        switchScreen("finish");
+      }
+
+      // ---------- 雙人模式（同場分道衝刺終點） ----------
+      function startDuel(p1Name, p2Name) {
+        if (!state.snow.length) initAtmosphere();
+        state.phase = "duel";
+        state.lastTs = performance.now();
+        duel = {
+          elapsed: 0,
+          eventMode: "normal",
+          eventName: "❄️ 正常雪道",
+          eventEndAt: 0,
+          spawnCursor: 550,
+          entities: [],
+          particles: [],
+          p1: createRacer(p1Name || "玩家 1", "red"),
+          p2: createRacer(p2Name || "玩家 2", "cyan")
+        };
+        generateDuelEntitiesUpTo(2600);
+        switchScreen("duel");
+        updateDuelHud();
+        showToast("⚔️ 雙人雪橇競速開始！率先衝過 3 圈終點者奪冠！");
+      }
+
+      function useDuelItem(racer) {
+        if (!racer || racer.finished || racer.eliminated) return;
+        if (!racer.heldItem) {
+          showToast(`${racer.name} 目前沒有道具！`);
+          return;
+        }
+        if (racer.heldItem === "boost") {
+          racer.boostTimer = 2.5;
+          racer.heldItem = null;
+          racer.score += 50;
+          showToast(`⚡ ${racer.name} 啟動渦輪加速！`);
+        } else if (racer.heldItem === "shield") {
+          racer.shieldTimer = 6.0;
+          racer.heldItem = null;
+          racer.score += 60;
+          showToast(`🛡️ ${racer.name} 開啟聖誕護盾！`);
+        }
+        updateDuelHud();
+      }
+
+      function stepRacer(racer, controls, dt, hitFlagKey) {
+        if (racer.finished || racer.eliminated) return;
+        if (racer.boostTimer > 0) racer.boostTimer = Math.max(0, racer.boostTimer - dt);
+        if (racer.shieldTimer > 0) racer.shieldTimer = Math.max(0, racer.shieldTimer - dt);
+        if (racer.slowTimer > 0) racer.slowTimer = Math.max(0, racer.slowTimer - dt);
+        if (racer.invulnTimer > 0) racer.invulnTimer = Math.max(0, racer.invulnTimer - dt);
+
+        let targetSpeed = 460;
+        if (controls.up) targetSpeed = 760;
+        if (controls.down) targetSpeed = 230;
+        if (racer.boostTimer > 0) targetSpeed = 1040;
+        if (racer.slowTimer > 0) targetSpeed = Math.min(targetSpeed, 250);
+        racer.speed += (targetSpeed - racer.speed) * Math.min(1, dt * 6);
+
+        const steer = (controls.right ? 1 : 0) - (controls.left ? 1 : 0);
+        const wind = duel.eventMode === "blizzard" ? Math.sin(duel.elapsed * 3.5) * 0.4 : 0;
+        const targetVx = steer * 1.68 + wind;
+        racer.carVx += (targetVx - racer.carVx) * Math.min(1, dt * 10);
+        racer.carX += racer.carVx * dt;
+        if (racer.carX < -0.9) { racer.carX = -0.9; racer.carVx = 0; }
+        if (racer.carX > 0.9) { racer.carX = 0.9; racer.carVx = 0; }
+        racer.tilt += (steer * 0.24 - racer.tilt) * Math.min(1, dt * 12);
+
+        racer.distance += racer.speed * dt;
+        racer.lap = Math.min(TOTAL_LAPS, Math.floor(racer.distance / LAP_DISTANCE) + 1);
+
+        const carZ = racer.distance + 130;
+        for (const ent of duel.entities) {
+          if (ent[hitFlagKey]) continue;
+          const dz = ent.z - carZ;
+          const dx = Math.abs(ent.lane - racer.carX);
+          if (Math.abs(dz) < 60 && dx < 0.24) {
+            ent[hitFlagKey] = true;
+            if (ent.kind === "coin") {
+              const pts = 100 * (duel.eventMode === "golden" ? 2 : 1);
+              racer.coins++;
+              racer.score += pts;
+            } else if (ent.kind === "boostPad") {
+              racer.heldItem = "boost";
+              racer.boostTimer = 1.3;
+              racer.score += 80;
+            } else if (ent.kind === "shieldPad") {
+              racer.heldItem = "shield";
+              racer.score += 80;
+            } else if (ent.kind === "heart") {
+              if (racer.hp < MAX_HP) { racer.hp++; racer.score += 120; }
+              else { racer.score += 200; }
+            } else {
+              if (racer.shieldTimer > 0) {
+                racer.score += 120;
+              } else if (racer.invulnTimer <= 0) {
+                racer.hp--;
+                racer.invulnTimer = 1.1;
+                racer.slowTimer = 1.0;
+                racer.score = Math.max(0, racer.score - 50);
+                if (racer.hp <= 0) {
+                  racer.eliminated = true;
+                  showToast(`💥 ${racer.name} 生命耗盡淘汰！`);
+                }
+              }
+            }
+          }
+        }
+
+        if (racer.distance >= TOTAL_DISTANCE && !racer.eliminated) {
+          racer.finished = true;
+          racer.finishTime = Number(duel.elapsed.toFixed(1));
+        }
+      }
+
+      function updateDuel(dt) {
+        duel.elapsed += dt;
+        if (performance.now() >= duel.eventEndAt) {
+          duel.eventMode = "normal";
+          duel.eventName = "❄️ 正常雪道";
+        }
+        if (Math.random() < dt * 0.08 && performance.now() >= duel.eventEndAt) {
+          duel.eventEndAt = performance.now() + 7500;
+          if (Math.random() < 0.55) {
+            duel.eventMode = "golden";
+            duel.eventName = "✨ 黃金雪道（金幣雙倍）";
+            showToast("✨ 雙人賽道進入黃金雪道（金幣雙倍）！");
+          } else {
+            duel.eventMode = "blizzard";
+            duel.eventName = "🌪️ 暴風雪陣風";
+            showToast("🌪️ 雙人賽道吹起暴風雪陣風！");
+          }
+        }
+
+        stepRacer(duel.p1, { left: keys.a, right: keys.d, up: keys.w, down: keys.s }, dt, "hitP1");
+        stepRacer(duel.p2, { left: keys.left, right: keys.right, up: keys.up, down: keys.down }, dt, "hitP2");
+
+        const maxDist = Math.max(duel.p1.distance, duel.p2.distance);
+        generateDuelEntitiesUpTo(maxDist + VIEW_DIST + 600);
+        const minDist = Math.min(duel.p1.distance, duel.p2.distance);
+        duel.entities = duel.entities.filter((e) => e.z > minDist - 220);
+
+        for (const s of state.snow) {
+          s.y += s.vy + 2.2;
+          s.x += s.vx + (duel.eventMode === "blizzard" ? -3.0 : 0);
+          if (s.y > dCanvas.height) { s.y = -5; s.x = Math.random() * dCanvas.width; }
+          if (s.x < 0) s.x = dCanvas.width;
+          if (s.x > dCanvas.width) s.x = 0;
+        }
+
+        updateDuelHud();
+
+        const p1Done = duel.p1.finished || duel.p1.eliminated;
+        const p2Done = duel.p2.finished || duel.p2.eliminated;
+        if ((p1Done && p2Done) || duel.p1.finished || duel.p2.finished) {
+          if ((duel.p1.eliminated && duel.p2.eliminated) || (duel.p1.finished && duel.p2.finished)) {
+            finishDuel();
+          } else if (duel.p1.finished || duel.p2.finished) {
+            finishDuel();
+          }
+        }
+      }
+
+      function updateDuelHud() {
+        const p1Pct = Math.max(0, Math.min(100, (duel.p1.distance / TOTAL_DISTANCE) * 100));
+        const p2Pct = Math.max(0, Math.min(100, (duel.p2.distance / TOTAL_DISTANCE) * 100));
+
+        $("dP1Name").textContent = duel.p1.name;
+        $("dP1Hp").textContent = "❤️".repeat(Math.max(0, duel.p1.hp)) + "🖤".repeat(Math.max(0, MAX_HP - duel.p1.hp));
+        $("dP1Lap").textContent = `${duel.p1.lap}/3`;
+        $("dP1Rem").textContent = `${(100 - p1Pct).toFixed(0)}%`;
+        $("dP1Score").textContent = duel.p1.score;
+        $("dP1Item").textContent = duel.p1.heldItem === "boost" ? "⚡渦輪" : (duel.p1.heldItem === "shield" ? "🛡️護盾" : "無");
+
+        $("dP2Name").textContent = duel.p2.name;
+        $("dP2Hp").textContent = "❤️".repeat(Math.max(0, duel.p2.hp)) + "🖤".repeat(Math.max(0, MAX_HP - duel.p2.hp));
+        $("dP2Lap").textContent = `${duel.p2.lap}/3`;
+        $("dP2Rem").textContent = `${(100 - p2Pct).toFixed(0)}%`;
+        $("dP2Score").textContent = duel.p2.score;
+        $("dP2Item").textContent = duel.p2.heldItem === "boost" ? "⚡渦輪" : (duel.p2.heldItem === "shield" ? "🛡️護盾" : "無");
+
+        $("dEvent").textContent = duel.eventName;
+        $("dTime").textContent = `${duel.elapsed.toFixed(1)}s`;
+
+        $("dBar1Fill").style.width = `${p1Pct}%`;
+        $("dBar1Mark").style.left = `${p1Pct}%`;
+        $("dBar2Fill").style.width = `${p2Pct}%`;
+        $("dBar2Mark").style.left = `${p2Pct}%`;
+      }
+
+      function finishDuel(aborted = false) {
+        if (state.phase === "duelFinish") return;
+        state.phase = "duelFinish";
+
+        const p1 = duel.p1;
+        const p2 = duel.p2;
+        let winnerText = "平手收場";
+        if (aborted) {
+          winnerText = "雙人賽提前結束";
+        } else if (p1.finished && !p2.finished) {
+          winnerText = `🏆 ${p1.name}（P1）率先衝線奪冠！`;
+        } else if (p2.finished && !p1.finished) {
+          winnerText = `🏆 ${p2.name}（P2）率先衝線奪冠！`;
+        } else if (p1.finished && p2.finished) {
+          winnerText = p1.finishTime <= p2.finishTime
+            ? `🏆 ${p1.name}（P1）以 ${p1.finishTime.toFixed(1)}s 奪冠！`
+            : `🏆 ${p2.name}（P2）以 ${p2.finishTime.toFixed(1)}s 奪冠！`;
+        } else if (p1.eliminated && !p2.eliminated) {
+          winnerText = `🏆 ${p2.name}（P2）撐到最後獲勝！`;
+        } else if (p2.eliminated && !p1.eliminated) {
+          winnerText = `🏆 ${p1.name}（P1）撐到最後獲勝！`;
+        }
+
+        $("dfWinnerTitle").textContent = winnerText;
+        $("dfSubText").textContent = `比賽經過 ${duel.elapsed.toFixed(1)}s · 3 圈終點賽制`;
+
+        $("dfP1Name").textContent = p1.name;
+        $("dfP1Status").textContent = p1.finished ? `🏁 完賽（${p1.finishTime.toFixed(1)}s）` : (p1.eliminated ? "💔 血量歸零淘汰" : "未衝線");
+        $("dfP1Detail").textContent = `分數：${p1.score} · 金幣：${p1.coins} 枚 · 生命：${Math.max(0, p1.hp)}/3`;
+
+        $("dfP2Name").textContent = p2.name;
+        $("dfP2Status").textContent = p2.finished ? `🏁 完賽（${p2.finishTime.toFixed(1)}s）` : (p2.eliminated ? "💔 血量歸零淘汰" : "未衝線");
+        $("dfP2Detail").textContent = `分數：${p2.score} · 金幣：${p2.coins} 枚 · 生命：${Math.max(0, p2.hp)}/3`;
+
+        switchScreen("duel-finish");
+      }
+
+      // ---------- 3D 透視繪製（單人與雙人共用核心） ----------
+      function projectZ(zRel) {
+        const norm = 1 - Math.max(0, Math.min(1, zRel / VIEW_DIST));
+        return Math.pow(norm, 2.15);
+      }
+
+      function drawRoadAndBackdrop(targetCtx, w, h, elapsedSec, distanceRef, isGolden, isBlizzard, showGoalAtDist) {
+        const horizonY = h * 0.33;
+        const roadBottomW = w * 0.80;
+        const roadTopW = w * 0.12;
+        const centerX = w * 0.5;
+
+        const sky = targetCtx.createLinearGradient(0, 0, 0, horizonY);
+        sky.addColorStop(0, isBlizzard ? "#0F172A" : "#030917");
+        sky.addColorStop(0.65, isBlizzard ? "#1E3A8A" : "#0B2447");
+        sky.addColorStop(1, isBlizzard ? "#475569" : "#19376D");
+        targetCtx.fillStyle = sky;
+        targetCtx.fillRect(0, 0, w, horizonY);
+
+        if (!isBlizzard) {
+          const au = targetCtx.createLinearGradient(0, horizonY * 0.15, w, horizonY * 0.75);
+          au.addColorStop(0, "rgba(45, 212, 191, 0)");
+          au.addColorStop(0.35, "rgba(56, 189, 248, 0.28)");
+          au.addColorStop(0.65, "rgba(52, 211, 153, 0.24)");
+          au.addColorStop(1, "rgba(167, 139, 250, 0)");
+          targetCtx.fillStyle = au;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, horizonY * 0.6);
+          for (let x = 0; x <= w; x += 60) {
+            const wave = Math.sin(x * 0.008 + elapsedSec * 0.9) * 20;
+            targetCtx.lineTo(x, horizonY * 0.35 + wave);
+          }
+          targetCtx.lineTo(w, horizonY * 0.85);
+          targetCtx.lineTo(0, horizonY * 0.85);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+
+        targetCtx.fillStyle = "#FFFFFF";
+        for (const st of state.stars) {
+          targetCtx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(elapsedSec * 2 + st.a * 6));
+          targetCtx.beginPath();
+          targetCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+        targetCtx.globalAlpha = 1;
+
+        targetCtx.fillStyle = "#94A3B8";
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, horizonY);
+        targetCtx.lineTo(w * 0.15, horizonY - 95); targetCtx.lineTo(w * 0.32, horizonY - 40);
+        targetCtx.lineTo(w * 0.52, horizonY - 115); targetCtx.lineTo(w * 0.72, horizonY - 50);
+        targetCtx.lineTo(w * 0.88, horizonY - 100); targetCtx.lineTo(w, horizonY - 45);
+        targetCtx.lineTo(w, horizonY); targetCtx.closePath(); targetCtx.fill();
+
+        targetCtx.fillStyle = "#E2E8F0";
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, horizonY);
+        targetCtx.lineTo(w * 0.12, horizonY - 65); targetCtx.lineTo(w * 0.28, horizonY - 22);
+        targetCtx.lineTo(w * 0.48, horizonY - 78); targetCtx.lineTo(w * 0.68, horizonY - 30);
+        targetCtx.lineTo(w * 0.84, horizonY - 68); targetCtx.lineTo(w, horizonY - 20);
+        targetCtx.lineTo(w, horizonY); targetCtx.closePath(); targetCtx.fill();
+
+        const groundGrad = targetCtx.createLinearGradient(0, horizonY, 0, h);
+        groundGrad.addColorStop(0, "#CBD5E1");
+        groundGrad.addColorStop(1, "#F1F5F9");
+        targetCtx.fillStyle = groundGrad;
+        targetCtx.fillRect(0, horizonY, w, h - horizonY);
+
+        const segStep = 120;
+        const firstZ = Math.floor(distanceRef / segStep) * segStep;
+        for (let i = 16; i >= 0; i--) {
+          const zNear = firstZ + i * segStep - distanceRef;
+          const zFar = zNear + segStep;
+          if (zFar < 0 || zNear > VIEW_DIST) continue;
+
+          const pNear = projectZ(zNear);
+          const pFar = projectZ(zFar);
+          const yNear = horizonY + pNear * (h - horizonY);
+          const yFar = horizonY + pFar * (h - horizonY);
+          const wNear = (roadTopW + pNear * (roadBottomW - roadTopW)) * 0.5;
+          const wFar = (roadTopW + pFar * (roadBottomW - roadTopW)) * 0.5;
+
+          const isAlt = (Math.floor((firstZ + i * segStep) / segStep) % 2) === 0;
+          targetCtx.fillStyle = isGolden ? (isAlt ? "#FDE047" : "#FACC15") : (isAlt ? "#DBEAFE" : "#BFDBFE");
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(centerX - wFar, yFar); targetCtx.lineTo(centerX + wFar, yFar);
+          targetCtx.lineTo(centerX + wNear, yNear); targetCtx.lineTo(centerX - wNear, yNear);
+          targetCtx.closePath(); targetCtx.fill();
+
+          targetCtx.fillStyle = isAlt ? "#E11D48" : "#FFFFFF";
+          const curbWFar = Math.max(4, wFar * 0.08);
+          const curbWNear = Math.max(8, wNear * 0.08);
+          targetCtx.beginPath();
+          targetCtx.moveTo(centerX - wFar - curbWFar, yFar); targetCtx.lineTo(centerX - wFar, yFar);
+          targetCtx.lineTo(centerX - wNear, yNear); targetCtx.lineTo(centerX - wNear - curbWNear, yNear);
+          targetCtx.closePath(); targetCtx.fill();
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(centerX + wFar, yFar); targetCtx.lineTo(centerX + wFar + curbWFar, yFar);
+          targetCtx.lineTo(centerX + wNear + curbWNear, yNear); targetCtx.lineTo(centerX + wNear, yNear);
+          targetCtx.closePath(); targetCtx.fill();
+
+          if (isAlt) {
+            targetCtx.fillStyle = isGolden ? "#D97706" : "rgba(255,255,255,0.85)";
+            const mwFar = Math.max(2, wFar * 0.025);
+            const mwNear = Math.max(4, wNear * 0.025);
+            targetCtx.beginPath();
+            targetCtx.moveTo(centerX - mwFar, yFar); targetCtx.lineTo(centerX + mwFar, yFar);
+            targetCtx.lineTo(centerX + mwNear, yNear); targetCtx.lineTo(centerX - mwNear, yNear);
+            targetCtx.closePath(); targetCtx.fill();
+
+            const scale = 0.25 + pNear * 1.15;
+            drawTree3D(targetCtx, centerX - wNear - curbWNear - 28 * scale - 10, yNear, scale);
+            drawTree3D(targetCtx, centerX + wNear + curbWNear + 28 * scale + 10, yNear, scale);
+          }
+        }
+
+        const carZ = distanceRef + 130;
+        const goalZRel = TOTAL_DISTANCE - carZ;
+        if (showGoalAtDist && goalZRel > -80 && goalZRel < VIEW_DIST) {
+          const gp = projectZ(goalZRel);
+          const gy = horizonY + gp * (h - horizonY);
+          const gHalfW = (roadTopW + gp * (roadBottomW - roadTopW)) * 0.5;
+          drawGoalArch3D(targetCtx, centerX, gy, gHalfW, 0.25 + gp * 1.25);
+        }
+      }
+
+      function drawScene() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const horizonY = h * 0.33;
+        const roadBottomW = w * 0.80;
+        const roadTopW = w * 0.12;
+        const centerX = w * 0.5;
+        const isGolden = state.eventMode === "golden";
+        const isBlizzard = state.eventMode === "blizzard";
+
+        ctx.save();
+        if (state.shakeTimer > 0) {
+          ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10);
+        }
+
+        drawRoadAndBackdrop(ctx, w, h, state.elapsed, state.distance, isGolden, isBlizzard, true);
+
+        const carZ = state.distance + 130;
+        const visibleEnts = state.entities
+          .filter((e) => !e.hit && e.z > carZ - 20 && e.z < carZ + VIEW_DIST)
+          .sort((a, b) => b.z - a.z);
+
+        for (const ent of visibleEnts) {
+          const zRel = ent.z - carZ;
+          const p = projectZ(zRel);
+          const y = horizonY + p * (h - horizonY);
+          const halfW = (roadTopW + p * (roadBottomW - roadTopW)) * 0.5;
+          const x = centerX + ent.lane * halfW;
+          const scale = 0.22 + p * 1.32;
+          drawEntity3D(ctx, x, y, scale, ent.kind);
+        }
+
+        const px = centerX + state.carX * (roadBottomW * 0.42);
+        const py = h - 94;
+        const blinkSkip = state.invulnTimer > 0 && Math.floor(state.invulnTimer * 18) % 2 === 0;
+        if (!blinkSkip) {
+          drawSleigh3D(ctx, px, py, state.tilt, state.boostTimer > 0, state.shieldTimer > 0, "red");
+        }
+
+        if (state.boostTimer > 0 || state.speed > 720) {
+          ctx.strokeStyle = state.boostTimer > 0 ? "rgba(103,232,249,0.48)" : "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 12; i++) {
+            const sx = Math.random() * w;
+            const sy = horizonY + Math.random() * (h - horizonY);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(centerX + (sx - centerX) * 1.16, h);
+            ctx.stroke();
+          }
+        }
+
+        for (const pt of state.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const ft of state.floatingTexts) {
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = "900 28px 'Noto Sans TC', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        const snowCount = isBlizzard ? state.snow.length : Math.floor(state.snow.length * 0.7);
+        for (let i = 0; i < snowCount; i++) {
+          const s = state.snow[i];
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, isBlizzard ? s.r + 0.8 : s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (state.flashAlpha > 0 && state.flashColor) {
+          ctx.fillStyle = state.flashColor;
+          ctx.globalAlpha = state.flashAlpha;
+          ctx.fillRect(0, 0, w, h);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      function drawDuelScene() {
+        const w = dCanvas.width;
+        const h = dCanvas.height;
+        const horizonY = h * 0.33;
+        const roadBottomW = w * 0.80;
+        const roadTopW = w * 0.12;
+        const centerX = w * 0.5;
+        const isGolden = duel.eventMode === "golden";
+        const isBlizzard = duel.eventMode === "blizzard";
+        const leadDist = Math.max(duel.p1.distance, duel.p2.distance);
+
+        dCtx.save();
+        drawRoadAndBackdrop(dCtx, w, h, duel.elapsed, leadDist, isGolden, isBlizzard, true);
+
+        const carZ = leadDist + 130;
+        const visibleEnts = duel.entities
+          .filter((e) => e.z > carZ - 20 && e.z < carZ + VIEW_DIST)
+          .sort((a, b) => b.z - a.z);
+
+        for (const ent of visibleEnts) {
+          const zRel = ent.z - carZ;
+          const p = projectZ(zRel);
+          const y = horizonY + p * (h - horizonY);
+          const halfW = (roadTopW + p * (roadBottomW - roadTopW)) * 0.5;
+          const x = centerX + ent.lane * halfW;
+          const scale = 0.22 + p * 1.32;
+          drawEntity3D(dCtx, x, y, scale, ent.kind);
+        }
+
+        // 繪製 P2 與 P1 雙雪橇（依相對領先距離微調前後位置）
+        const racersByZ = [duel.p1, duel.p2].sort((a, b) => b.distance - a.distance);
+        for (const r of racersByZ) {
+          if (r.eliminated) continue;
+          const relOffset = Math.max(-70, Math.min(70, (r.distance - leadDist) * 0.08));
+          const rx = centerX + r.carX * (roadBottomW * 0.42);
+          const ry = h - 88 - relOffset;
+          const blink = r.invulnTimer > 0 && Math.floor(r.invulnTimer * 18) % 2 === 0;
+          if (!blink) {
+            drawSleigh3D(dCtx, rx, ry, r.tilt, r.boostTimer > 0, r.shieldTimer > 0, r.theme);
+            dCtx.font = "800 13px 'Noto Sans TC', sans-serif";
+            dCtx.textAlign = "center";
+            dCtx.fillStyle = r.theme === "red" ? "#FEF08A" : "#67E8F9";
+            dCtx.fillText(r.theme === "red" ? `P1 · ${r.name}` : `P2 · ${r.name}`, rx, ry - 54);
+          }
+        }
+
+        dCtx.fillStyle = "rgba(255,255,255,0.85)";
+        for (const s of state.snow) {
+          dCtx.beginPath();
+          dCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          dCtx.fill();
+        }
+        dCtx.restore();
+      }
+
+      function drawGoalArch3D(targetCtx, cx, y, halfW, scale) {
+        targetCtx.save();
+        const postH = 72 * scale;
+        const leftX = cx - halfW;
+        const rightX = cx + halfW;
+
+        targetCtx.fillStyle = "#FEF08A";
+        targetCtx.fillRect(leftX, y - 3 * scale, halfW * 2, 6 * scale);
+
+        targetCtx.fillStyle = "#F5C563";
+        targetCtx.fillRect(leftX - 5 * scale, y - postH, 10 * scale, postH);
+        targetCtx.fillRect(rightX - 5 * scale, y - postH, 10 * scale, postH);
+
+        targetCtx.fillStyle = "#BE123C";
+        targetCtx.fillRect(leftX - 5 * scale, y - postH - 16 * scale, halfW * 2 + 10 * scale, 18 * scale);
+        targetCtx.strokeStyle = "#FEF08A";
+        targetCtx.lineWidth = Math.max(1.5, 2.5 * scale);
+        targetCtx.strokeRect(leftX - 5 * scale, y - postH - 16 * scale, halfW * 2 + 10 * scale, 18 * scale);
+
+        targetCtx.fillStyle = "#FEF08A";
+        targetCtx.font = `900 ${Math.max(10, Math.round(13 * scale))}px 'Noto Sans TC', sans-serif`;
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("GOAL · 終點", cx, y - postH - 3 * scale);
+        targetCtx.restore();
+      }
+
+      function drawTree3D(targetCtx, x, y, scale) {
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.scale(scale, scale);
+
+        targetCtx.fillStyle = "rgba(15, 23, 42, 0.22)";
+        targetCtx.beginPath(); targetCtx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2); targetCtx.fill();
+
+        targetCtx.fillStyle = "#5C3A21";
+        targetCtx.fillRect(-5, -10, 10, 12);
+
+        for (let t = 0; t < 3; t++) {
+          const ty = -10 - t * 18;
+          const tw = 28 - t * 6;
+          targetCtx.fillStyle = t === 0 ? "#0F766E" : t === 1 ? "#115E59" : "#0D9488";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, ty - 26); targetCtx.lineTo(-tw, ty); targetCtx.lineTo(tw, ty);
+          targetCtx.closePath(); targetCtx.fill();
+        }
+
+        targetCtx.fillStyle = "#FACC15";
+        targetCtx.beginPath(); targetCtx.arc(0, -56, 5, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.fillStyle = "#FB7185";
+        targetCtx.beginPath(); targetCtx.arc(-9, -22, 3, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.fillStyle = "#38BDF8";
+        targetCtx.beginPath(); targetCtx.arc(10, -34, 3, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.restore();
+      }
+
+      function drawEntity3D(targetCtx, x, y, scale, kind) {
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.scale(scale, scale);
+
+        targetCtx.fillStyle = "rgba(15,23,42,0.28)";
+        targetCtx.beginPath(); targetCtx.ellipse(0, 2, 18, 5, 0, 0, Math.PI * 2); targetCtx.fill();
+
+        const bob = Math.sin(performance.now() * 0.008) * 5;
+
+        if (kind === "coin") {
+          targetCtx.fillStyle = "#D97706";
+          targetCtx.beginPath(); targetCtx.ellipse(2, -18 + bob, 14, 17, 0, 0, Math.PI * 2); targetCtx.fill();
+          targetCtx.fillStyle = "#FACC15";
+          targetCtx.beginPath(); targetCtx.ellipse(0, -18 + bob, 13, 16, 0, 0, Math.PI * 2); targetCtx.fill();
+          targetCtx.fillStyle = "#FEF9C3";
+          targetCtx.beginPath(); targetCtx.ellipse(-3, -20 + bob, 5, 9, 0, 0, Math.PI * 2); targetCtx.fill();
+        } else if (kind === "boostPad") {
+          targetCtx.fillStyle = "#0369A1";
+          targetCtx.fillRect(-26, -6, 52, 8);
+          targetCtx.fillStyle = "#67E8F9";
+          targetCtx.beginPath(); targetCtx.moveTo(-14, 0); targetCtx.lineTo(0, -18); targetCtx.lineTo(14, 0); targetCtx.closePath(); targetCtx.fill();
+        } else if (kind === "shieldPad") {
+          targetCtx.fillStyle = "#059669";
+          targetCtx.beginPath(); targetCtx.arc(0, -18 + bob, 15, 0, Math.PI * 2); targetCtx.fill();
+          targetCtx.strokeStyle = "#A7F3D0";
+          targetCtx.lineWidth = 3;
+          targetCtx.stroke();
+        } else if (kind === "heart") {
+          const hy = -18 + bob;
+          targetCtx.fillStyle = "#F43F5E";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, hy + 11);
+          targetCtx.bezierCurveTo(-18, hy - 2, -14, hy - 16, 0, hy - 6);
+          targetCtx.bezierCurveTo(14, hy - 16, 18, hy - 2, 0, hy + 11);
+          targetCtx.fill();
+        } else if (kind === "giftObstacle") {
+          targetCtx.fillStyle = "#9F1239";
+          targetCtx.fillRect(-20, -34, 40, 34);
+          targetCtx.fillStyle = "#E11D48";
+          targetCtx.fillRect(-20, -34, 34, 30);
+          targetCtx.fillStyle = "#FDE047";
+          targetCtx.fillRect(-4, -34, 8, 34);
+          targetCtx.fillRect(-20, -21, 40, 7);
+        } else {
+          targetCtx.fillStyle = "#64748B";
+          targetCtx.beginPath(); targetCtx.arc(0, -14, 21, Math.PI, 0); targetCtx.lineTo(22, 0); targetCtx.lineTo(-22, 0); targetCtx.closePath(); targetCtx.fill();
+          targetCtx.fillStyle = "#E2E8F0";
+          targetCtx.beginPath(); targetCtx.arc(-4, -18, 12, Math.PI, 0); targetCtx.fill();
+        }
+        targetCtx.restore();
+      }
+
+      function drawSleigh3D(targetCtx, x, y, tilt, boosting, shielded, theme = "red") {
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.rotate(tilt);
+
+        targetCtx.fillStyle = "rgba(15, 23, 42, 0.36)";
+        targetCtx.beginPath(); targetCtx.ellipse(0, 26, 48, 11, 0, 0, Math.PI * 2); targetCtx.fill();
+
+        if (boosting) {
+          targetCtx.fillStyle = "#38BDF8";
+          targetCtx.beginPath();
+          targetCtx.moveTo(-22, 16); targetCtx.lineTo(-10, 56 + Math.random() * 14); targetCtx.lineTo(0, 16);
+          targetCtx.moveTo(0, 16); targetCtx.lineTo(10, 56 + Math.random() * 14); targetCtx.lineTo(22, 16);
+          targetCtx.fill();
+        }
+
+        targetCtx.strokeStyle = theme === "cyan" ? "#BAE6FD" : "#FDE68A";
+        targetCtx.lineWidth = 7;
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-42, 22); targetCtx.lineTo(42, 22);
+        targetCtx.moveTo(-34, 8); targetCtx.lineTo(-42, 22);
+        targetCtx.moveTo(34, 8); targetCtx.lineTo(42, 22);
+        targetCtx.stroke();
+
+        const g = targetCtx.createLinearGradient(-40, -28, 40, 18);
+        if (theme === "cyan") {
+          g.addColorStop(0, "#67E8F9");
+          g.addColorStop(0.55, "#0284C7");
+          g.addColorStop(1, "#082F49");
+        } else {
+          g.addColorStop(0, "#FB7185");
+          g.addColorStop(0.55, "#BE123C");
+          g.addColorStop(1, "#4C0519");
+        }
+        targetCtx.fillStyle = g;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-34, -24); targetCtx.lineTo(34, -24); targetCtx.lineTo(44, 14); targetCtx.lineTo(-44, 14);
+        targetCtx.closePath(); targetCtx.fill();
+
+        targetCtx.strokeStyle = theme === "cyan" ? "#67E8F9" : "#FDE047";
+        targetCtx.lineWidth = 3.5;
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = theme === "cyan" ? "#0369A1" : "#9F1239";
+        targetCtx.beginPath(); targetCtx.arc(0, -18, 17, Math.PI, 0); targetCtx.fill();
+        targetCtx.fillStyle = "#FFFFFF";
+        targetCtx.fillRect(-16, -22, 32, 7);
+        targetCtx.fillStyle = theme === "cyan" ? "#0EA5E9" : "#E11D48";
+        targetCtx.beginPath(); targetCtx.moveTo(-14, -22); targetCtx.lineTo(0, -48); targetCtx.lineTo(14, -22); targetCtx.closePath(); targetCtx.fill();
+        targetCtx.fillStyle = "#FFFFFF";
+        targetCtx.beginPath(); targetCtx.arc(0, -49, 5, 0, Math.PI * 2); targetCtx.fill();
+
+        targetCtx.fillStyle = theme === "cyan" ? "#67E8F9" : "#FBBF24";
+        targetCtx.fillRect(-30, 4, 60, 5);
+        targetCtx.fillStyle = boosting ? "#67E8F9" : "#FEF08A";
+        targetCtx.beginPath(); targetCtx.arc(-28, 6, 4.5, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.beginPath(); targetCtx.arc(28, 6, 4.5, 0, Math.PI * 2); targetCtx.fill();
+
+        if (shielded) {
+          targetCtx.strokeStyle = "rgba(103, 232, 249, 0.85)";
+          targetCtx.fillStyle = "rgba(52, 211, 153, 0.16)";
+          targetCtx.lineWidth = 3;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, -6, 56, 46, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+
+        targetCtx.restore();
+      }
+
+      function frameLoop(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - (state.lastTs || ts)) / 1000));
+        state.lastTs = ts;
+        renderBackdrop(ts * 0.001);
+        if (state.phase === "race") {
+          updateRace(dt);
+          drawScene();
+        } else if (state.phase === "duel") {
+          updateDuel(dt);
+          drawDuelScene();
+        }
+        requestAnimationFrame(frameLoop);
+      }
+
+      // ---------- 彈窗、模式選擇與排行榜 ----------
+      function openModal(title, bodyHtml, footHtml = `<button type="button" class="btn-ghost" id="mClose">關閉</button>`) {
+        $("modalTitle").textContent = title;
+        $("modalBody").innerHTML = bodyHtml;
+        $("modalFoot").innerHTML = footHtml;
+        $("modalMask").classList.remove("hidden");
+        const c = $("mClose");
+        if (c) c.addEventListener("click", closeModal);
+      }
+
+      function closeModal() { $("modalMask").classList.add("hidden"); }
+
+      function openModeSelectModal() {
+        openModal(
+          "🛷 選擇比賽模式",
+          `
+            <p style="margin-bottom:14px;">選擇你要進行的 3 圈雪橇終點挑戰：</p>
+            <div class="mode-choice-grid">
+              <button type="button" class="mode-card" id="chooseSoloBtn">
+                <div class="mode-icon">🎿</div>
+                <div class="mode-name">單人挑戰（1P）</div>
+                <div class="mode-desc">3 圈長賽道・生命值與終點衝線・本機排行榜</div>
+              </button>
+              <button type="button" class="mode-card" id="chooseDuelBtn">
+                <div class="mode-icon">⚔️</div>
+                <div class="mode-name">雙人競速（1P vs 2P）</div>
+                <div class="mode-desc">同場分道衝刺 3 圈終點・各自 3 血・搶先奪冠</div>
+              </button>
+            </div>
+          `,
+          `<button type="button" class="btn-ghost" id="mClose">取消</button>`
+        );
+        $("chooseSoloBtn").addEventListener("click", () => {
+          closeModal();
+          openNicknameModal();
+        });
+        $("chooseDuelBtn").addEventListener("click", () => {
+          closeModal();
+          openDuelSetupModal();
+        });
+      }
+
+      function openNicknameModal() {
+        openModal(
+          "🎅 輸入單人選手暱稱",
+          `
+            <p style="margin-bottom:10px;">輸入暱稱挑戰 3 圈長賽道，順利抵達終點才會寫入本機排行榜。</p>
+            <input type="text" id="playerNickInput" class="modal-input" maxlength="14" placeholder="例如：小糯米" value="${esc(state.player || "")}" />
+          `,
+          `
+            <button type="button" class="btn-ghost" id="mClose">取消</button>
+            <button type="button" class="btn-primary" id="btnConfirmGo">出發前往終點</button>
+          `
+        );
+        const inp = $("playerNickInput");
+        if (inp) inp.focus();
+        $("btnConfirmGo").addEventListener("click", () => {
+          const val = inp ? inp.value.trim() : "";
+          if (!val) { showToast("請先輸入暱稱！"); return; }
+          closeModal();
+          startRace(val);
+        });
+      }
+
+      function openDuelSetupModal() {
+        openModal(
+          "⚔️ 設定雙人選手暱稱",
+          `
+            <p style="margin-bottom:10px;">輸入兩位選手暱稱，同場衝刺 3 圈抵達終點！</p>
+            <label class="dlg-label">P1 紅雪橇（WASD + F 道具）</label>
+            <input type="text" id="p1NickInput" class="modal-input" maxlength="12" value="玩家 1" style="margin-bottom:10px;" />
+            <label class="dlg-label">P2 藍雪橇（方向鍵 + / 道具）</label>
+            <input type="text" id="p2NickInput" class="modal-input" maxlength="12" value="玩家 2" />
+          `,
+          `
+            <button type="button" class="btn-ghost" id="mClose">取消</button>
+            <button type="button" class="btn-primary" id="btnConfirmDuel">開始雙人賽</button>
+          `
+        );
+        $("btnConfirmDuel").addEventListener("click", () => {
+          const n1 = ($("p1NickInput")?.value || "").trim() || "玩家 1";
+          const n2 = ($("p2NickInput")?.value || "").trim() || "玩家 2";
+          closeModal();
+          startDuel(n1, n2);
+        });
+      }
+
+      function openLeaderboardModal() {
+        const rows = loadRecords().slice(0, 10);
+        const trs = rows.length
+          ? rows.map((r, i) => `
+              <tr>
+                <td>#${i + 1}</td>
+                <td>${esc(r.player)}</td>
+                <td><strong>${r.finishTime.toFixed(1)}s</strong></td>
+                <td>${r.score.toLocaleString()} 分</td>
+                <td>${r.date}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" style="text-align:center;padding:14px;">尚無本機完賽紀錄</td></tr>`;
+
+        openModal(
+          "🏆 本機排行榜（前十名 · 依抵達終點時間排序）",
+          `
+            <table class="lb-table">
+              <thead><tr><th>名次</th><th>暱稱</th><th>完賽時間</th><th>分數</th><th>日期</th></tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+            <p class="lb-note">※ 本排行榜僅保存於目前這台裝置的瀏覽器 localStorage 中，不會跨裝置同步。</p>
+          `,
+          `
+            <button type="button" class="btn-danger" id="btnClearLb">清除排行榜</button>
+            <button type="button" class="btn-primary" id="mClose">關閉</button>
+          `
+        );
+        $("btnClearLb").addEventListener("click", () => {
+          if (window.confirm("確定要清除這台裝置上的所有排行榜紀錄嗎？")) {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            showToast("已清除本機排行榜");
+            openLeaderboardModal();
+          }
+        });
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") keys.left = true;
+        if (e.key === "ArrowRight") keys.right = true;
+        if (e.key === "ArrowUp") keys.up = true;
+        if (e.key === "ArrowDown") keys.down = true;
+
+        const k = e.key.toLowerCase();
+        if (k === "a") keys.a = true;
+        if (k === "d") keys.d = true;
+        if (k === "w") keys.w = true;
+        if (k === "s") keys.s = true;
+
+        if (e.code === "Space" && state.phase === "race") {
+          e.preventDefault();
+          useHeldItem();
+        }
+        if (state.phase === "duel") {
+          if (k === "f") {
+            e.preventDefault();
+            useDuelItem(duel.p1);
+          }
+          if (e.key === "/" || e.code === "Slash") {
+            e.preventDefault();
+            useDuelItem(duel.p2);
+          }
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") keys.left = false;
+        if (e.key === "ArrowRight") keys.right = false;
+        if (e.key === "ArrowUp") keys.up = false;
+        if (e.key === "ArrowDown") keys.down = false;
+
+        const k = e.key.toLowerCase();
+        if (k === "a") keys.a = false;
+        if (k === "d") keys.d = false;
+        if (k === "w") keys.w = false;
+        if (k === "s") keys.s = false;
+      });
+
+      $("btnStartFlow").addEventListener("click", openModeSelectModal);
+      $("btnControlsInfo").addEventListener("click", () => {
+        openModal(
+          "🎮 單人與雙人玩法說明",
+          `
+            <p><strong>單人（1P）：</strong><kbd>←</kbd><kbd>→</kbd> 轉向、<kbd>↑</kbd> 加速、<kbd>↓</kbd> 減速、<kbd>空白鍵</kbd> 使用道具，撐過 3 顆生命值衝向 3 圈終點。</p>
+            <p style="margin-top:8px;"><strong>雙人（1P vs 2P）：</strong>P1 用 <kbd>A</kbd><kbd>D</kbd><kbd>W</kbd><kbd>S</kbd>＋<kbd>F</kbd> 道具；P2 用 <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>＋<kbd>/</kbd> 道具，同場競速搶先衝過 3 圈終點！</p>
+          `
+        );
+      });
+      $("btnLbHome").addEventListener("click", openLeaderboardModal);
+      $("btnLbFinish").addEventListener("click", openLeaderboardModal);
+      $("btnRetire").addEventListener("click", () => { if (state.phase === "race") finishRace("retired"); });
+      $("btnDuelRetire").addEventListener("click", () => { if (state.phase === "duel") finishDuel(true); });
+      $("btnRaceAgain").addEventListener("click", () => startRace(state.player));
+      $("btnDuelAgain").addEventListener("click", () => startDuel(duel.p1.name, duel.p2.name));
+      $("btnModeSwitchFromEnd").addEventListener("click", openModeSelectModal);
+      $("btnHomeFinish").addEventListener("click", () => { state.phase = "home"; switchScreen("home"); });
+      $("btnDuelHome").addEventListener("click", () => { state.phase = "home"; switchScreen("home"); });
+      $("btnCloseModal").addEventListener("click", closeModal);
+      $("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask")) closeModal(); });
+
+      initMenuSparkles();
+      initAtmosphere();
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>
